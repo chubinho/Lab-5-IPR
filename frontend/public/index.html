@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab5</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #0b0f19;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .rocket {
+            font-size: 10rem;
+            animation: float 3s ease-in-out infinite;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .rocket:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 12px #f59e0b);
+        }
+
+        .rocket.launch {
+            transform: translateY(-120vh) scale(0.6);
+            transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="rocket" id="rocket">🚀</div>
+    <script>
+        const rocket = document.getElementById('rocket');
+        let launched = false;
+
+        async function pingBackend() {
+            try {
+                const res = await fetch('/api/data');
+                const data = await res.json();
+                console.log('✅ K8s connection OK:', data);
+                rocket.style.filter = 'drop-shadow(0 0 25px #10b981)';
+            } catch (e) {
+                console.warn('⚠️ Backend unreachable:', e.message);
+                rocket.style.filter = 'drop-shadow(0 0 25px #ef4444)';
+            }
+            setTimeout(() => rocket.style.filter = '', 600);
+        }
+
+        rocket.addEventListener('click', () => {
+            if (!launched) {
+                launched = true;
+                rocket.classList.add('launch');
+                pingBackend();
+                setTimeout(() => {
+                    rocket.classList.remove('launch');
+                    launched = false;
+                }, 1200);
+            }
+        });
+
+        window.addEventListener('load', () => setTimeout(pingBackend, 800));
+    </script>
+</body>
+
+</html>
