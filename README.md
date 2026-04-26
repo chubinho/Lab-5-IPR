@@ -2,15 +2,21 @@
 Микросервисное приложение (FastAPI + Node.js), развёрнутое в K8s с разделением конфигурации, маршрутизацией, observability и автомасштабированием.
 ## Быстрый старт
 ### 1. Сборка образов
+```
 docker build -t lab5-backend:1.0 ./backend
 docker build -t lab5-frontend:1.0 ./frontend
+```
 
 ### 2. Деплой
+```
 kubectl apply -f k8s/
+```
 
 ### 3. Доступ
+```
 kubectl port-forward svc/frontend-service 8080:3000 -n lab5
-### -> http://localhost:8080
+```
+### -> ```http://localhost:8080```
 
 ## Структура репозитоиия
 ```
